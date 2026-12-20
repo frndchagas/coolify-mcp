@@ -8,7 +8,7 @@ import { extractErrorMessage, isHtmlResponse, toRecord } from "./helpers.js";
 
 export async function unwrap<T>(
   promise: Promise<{ data?: T; error?: unknown }>,
-  context?: string
+  context?: string,
 ): Promise<T> {
   const result = await promise;
   if (result.error) {
@@ -19,7 +19,7 @@ export async function unwrap<T>(
   if (isHtmlResponse(result.data)) {
     const prefix = context ? `${context}: ` : "";
     throw new Error(
-      `${prefix}Authentication failed. API returned HTML instead of JSON. Please check COOLIFY_TOKEN and COOLIFY_BASE_URL.`
+      `${prefix}Authentication failed. API returned HTML instead of JSON. Please check COOLIFY_TOKEN and COOLIFY_BASE_URL.`,
     );
   }
   return result.data as T;
@@ -35,13 +35,13 @@ export const list = (text: string, items: unknown) => ok(text, { items });
 export const listWithMeta = (
   text: string,
   items: unknown,
-  meta?: Record<string, unknown>
+  meta?: Record<string, unknown>,
 ) => ok(text, meta ? { items, meta } : { items });
 
 export function requireWrite() {
   if (!COOLIFY_ALLOW_WRITE) {
     throw new Error(
-      "Write operations are disabled (COOLIFY_ALLOW_WRITE=false)."
+      "Write operations are disabled (COOLIFY_ALLOW_WRITE=false).",
     );
   }
 }
@@ -53,7 +53,7 @@ export function requireWrite() {
 export async function confirmDestructive(
   server: McpServer,
   action: string,
-  impact: string
+  impact: string,
 ): Promise<void> {
   if (!COOLIFY_ELICITATION) return;
   if (!server.server.getClientCapabilities()?.elicitation) return;
@@ -80,11 +80,11 @@ export async function confirmDestructive(
 // endpoints; fail early with a clear message when neither is given.
 export function requireEnvironmentRef(
   payload: Record<string, unknown>,
-  context: string
+  context: string,
 ): void {
   if (!payload.environment_name && !payload.environment_uuid) {
     throw new Error(
-      `${context}: provide environment_name or environment_uuid (one is enough).`
+      `${context}: provide environment_name or environment_uuid (one is enough).`,
     );
   }
 }
@@ -94,7 +94,7 @@ export function requireEnvironmentRef(
 export function parseBody<T>(
   schema: zod.ZodType<T>,
   payload: unknown,
-  context: string
+  context: string,
 ): T {
   const result = schema.safeParse(payload);
   if (!result.success) {

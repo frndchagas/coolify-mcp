@@ -6,9 +6,19 @@ import {
 } from "../src/tools/helpers.js";
 
 const apps = [
-  { uuid: "abc123", name: "api", fqdn: "https://api.example.com", status: "running" },
+  {
+    uuid: "abc123",
+    name: "api",
+    fqdn: "https://api.example.com",
+    status: "running",
+  },
   { uuid: "def456", name: "worker", fqdn: "", status: "exited" },
-  { uuid: "ghi789", name: "api-staging", fqdn: "https://staging.api.example.com", status: "running" },
+  {
+    uuid: "ghi789",
+    name: "api-staging",
+    fqdn: "https://staging.api.example.com",
+    status: "running",
+  },
 ];
 
 describe("matchApplication", () => {
@@ -18,7 +28,9 @@ describe("matchApplication", () => {
   });
 
   it("matches domains by substring, case-insensitively", () => {
-    expect(matchApplication(apps, "STAGING.api.example.com")[0].uuid).toBe("ghi789");
+    expect(matchApplication(apps, "STAGING.api.example.com")[0].uuid).toBe(
+      "ghi789",
+    );
   });
 
   it("returns multiple candidates on ambiguous domains", () => {
@@ -52,16 +64,18 @@ describe("buildHints", () => {
 
   it("flags an unhealthy container that is actually up", () => {
     expect(
-      buildHints({ status: "running:unhealthy", hasDeployments: true }).join(" ")
+      buildHints({ status: "running:unhealthy", hasDeployments: true }).join(
+        " ",
+      ),
     ).toContain("running but unhealthy");
   });
 
   it("flags stopped containers and missing deployments", () => {
     expect(
-      buildHints({ status: "exited", hasDeployments: true }).join(" ")
+      buildHints({ status: "exited", hasDeployments: true }).join(" "),
     ).toContain("not running");
     expect(
-      buildHints({ status: "running", hasDeployments: false }).join(" ")
+      buildHints({ status: "running", hasDeployments: false }).join(" "),
     ).toContain("No deployments");
   });
 

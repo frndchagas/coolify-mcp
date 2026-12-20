@@ -28,7 +28,7 @@ type DatabaseEngine = (typeof DATABASE_ENGINES)[number];
 
 async function createDatabaseByEngine(
   engine: DatabaseEngine,
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
 ) {
   const context = `createDatabase(${engine})`;
   switch (engine) {
@@ -38,17 +38,21 @@ async function createDatabaseByEngine(
           body: parseBody(
             z.zCreateDatabasePostgresqlData.shape.body,
             payload,
-            context
+            context,
           ),
         }),
-        context
+        context,
       );
     case "mysql":
       return unwrap(
         sdk.createDatabaseMysql({
-          body: parseBody(z.zCreateDatabaseMysqlData.shape.body, payload, context),
+          body: parseBody(
+            z.zCreateDatabaseMysqlData.shape.body,
+            payload,
+            context,
+          ),
         }),
-        context
+        context,
       );
     case "mariadb":
       return unwrap(
@@ -56,10 +60,10 @@ async function createDatabaseByEngine(
           body: parseBody(
             z.zCreateDatabaseMariadbData.shape.body,
             payload,
-            context
+            context,
           ),
         }),
-        context
+        context,
       );
     case "mongodb":
       return unwrap(
@@ -67,24 +71,32 @@ async function createDatabaseByEngine(
           body: parseBody(
             z.zCreateDatabaseMongodbData.shape.body,
             payload,
-            context
+            context,
           ),
         }),
-        context
+        context,
       );
     case "redis":
       return unwrap(
         sdk.createDatabaseRedis({
-          body: parseBody(z.zCreateDatabaseRedisData.shape.body, payload, context),
+          body: parseBody(
+            z.zCreateDatabaseRedisData.shape.body,
+            payload,
+            context,
+          ),
         }),
-        context
+        context,
       );
     case "keydb":
       return unwrap(
         sdk.createDatabaseKeydb({
-          body: parseBody(z.zCreateDatabaseKeydbData.shape.body, payload, context),
+          body: parseBody(
+            z.zCreateDatabaseKeydbData.shape.body,
+            payload,
+            context,
+          ),
         }),
-        context
+        context,
       );
     case "dragonfly":
       return unwrap(
@@ -92,10 +104,10 @@ async function createDatabaseByEngine(
           body: parseBody(
             z.zCreateDatabaseDragonflyData.shape.body,
             payload,
-            context
+            context,
           ),
         }),
-        context
+        context,
       );
     case "clickhouse":
       return unwrap(
@@ -103,10 +115,10 @@ async function createDatabaseByEngine(
           body: parseBody(
             z.zCreateDatabaseClickhouseData.shape.body,
             payload,
-            context
+            context,
           ),
         }),
-        context
+        context,
       );
   }
 }
@@ -116,7 +128,11 @@ export function registerDatabaseTools(server: McpServer) {
     "createDatabase",
     {
       title: "Create database",
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: true,
+      },
       description:
         "Create a database. `type` selects the engine: postgresql, mysql, mariadb, mongodb, redis, keydb, dragonfly, or clickhouse. Requires project_uuid, server_uuid, and environment_name or environment_uuid (one is enough). Engine-specific fields (versions, credentials, memory limits, ...) can be passed in `extra` and are validated per engine.",
       inputSchema: {
@@ -151,16 +167,21 @@ export function registerDatabaseTools(server: McpServer) {
       const uuid = isRecord(data) ? data.uuid : undefined;
       return ok(
         uuid ? `Database created with UUID: ${uuid}` : "Database created.",
-        redactSecrets(data)
+        redactSecrets(data),
       );
-    }
+    },
   );
 
   server.registerTool(
     "updateDatabase",
     {
       title: "Update database",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       description:
         "Update a database's configuration by UUID. Common fields are exposed; any other Coolify database field can go in `extra`.",
       inputSchema: {
@@ -181,21 +202,25 @@ export function registerDatabaseTools(server: McpServer) {
       const body = parseBody(
         z.zUpdateDatabaseByUuidData.shape.body,
         { ...fields, ...(extra ?? {}) },
-        "updateDatabase"
+        "updateDatabase",
       );
       const data = await unwrap(
         sdk.updateDatabaseByUuid({ path: { uuid }, body }),
-        "updateDatabase"
+        "updateDatabase",
       );
       return ok(`Database ${uuid} updated.`, redactSecrets(data));
-    }
+    },
   );
 
   server.registerTool(
     "deleteDatabase",
     {
       title: "Delete database",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description:
         "Delete a database by UUID. By default Coolify also deletes configurations, volumes, and connected networks and runs docker cleanup; pass the flags as false to keep them.",
       inputSchema: {
@@ -208,21 +233,25 @@ export function registerDatabaseTools(server: McpServer) {
       await confirmDestructive(
         server,
         `Delete database ${uuid}`,
-        "Data volumes are deleted too unless delete_volumes=false was passed. Not recoverable."
+        "Data volumes are deleted too unless delete_volumes=false was passed. Not recoverable.",
       );
       const data = await unwrap(
         sdk.deleteDatabaseByUuid({ path: { uuid }, query }),
-        "deleteDatabase"
+        "deleteDatabase",
       );
       return ok(`Database ${uuid} deleted.`, data);
-    }
+    },
   );
 
   server.registerTool(
     "controlDatabase",
     {
       title: "Start/stop/restart database",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description: "Start, stop, or restart a database by UUID.",
       inputSchema: {
         uuid: zod.string(),
@@ -238,17 +267,21 @@ export function registerDatabaseTools(server: McpServer) {
       } as const;
       const data = await unwrap(
         calls[action]({ path: { uuid } }),
-        `controlDatabase(${action})`
+        `controlDatabase(${action})`,
       );
       return ok(`Database ${uuid} ${action} requested.`, data);
-    }
+    },
   );
 
   server.registerTool(
     "databaseBackups",
     {
       title: "Manage database backups",
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: true,
+      },
       description:
         "Manage scheduled backups for a database. Actions: list, create, update, delete (backup schedules), list_executions, delete_execution. create/update take frequency (cron expression) plus optional fields (enabled, save_s3, s3_storage_uuid, databases_to_backup, dump_all, retention settings via extra).",
       inputSchema: {
@@ -264,12 +297,17 @@ export function registerDatabaseTools(server: McpServer) {
         scheduled_backup_uuid: zod
           .string()
           .optional()
-          .describe("Required for update, delete, list_executions, delete_execution"),
+          .describe(
+            "Required for update, delete, list_executions, delete_execution",
+          ),
         execution_uuid: zod
           .string()
           .optional()
           .describe("Required for delete_execution"),
-        frequency: zod.string().optional().describe("Cron expression, e.g. '0 0 * * *'"),
+        frequency: zod
+          .string()
+          .optional()
+          .describe("Cron expression, e.g. '0 0 * * *'"),
         enabled: zod.boolean().optional(),
         save_s3: zod.boolean().optional(),
         s3_storage_uuid: zod.string().optional(),
@@ -278,7 +316,9 @@ export function registerDatabaseTools(server: McpServer) {
         extra: zod
           .record(zod.string(), zod.unknown())
           .optional()
-          .describe("Additional backup fields (retention settings, backup_now, ...)"),
+          .describe(
+            "Additional backup fields (retention settings, backup_now, ...)",
+          ),
       },
     },
     async ({
@@ -289,7 +329,10 @@ export function registerDatabaseTools(server: McpServer) {
       extra,
       ...fields
     }) => {
-      const requireParam = (value: string | undefined, name: string): string => {
+      const requireParam = (
+        value: string | undefined,
+        name: string,
+      ): string => {
         if (!value) {
           throw new Error(`databaseBackups(${action}): ${name} is required`);
         }
@@ -299,7 +342,7 @@ export function registerDatabaseTools(server: McpServer) {
         case "list": {
           const data = await unwrap(
             sdk.getDatabaseBackupsByUuid({ path: { uuid } }),
-            "databaseBackups(list)"
+            "databaseBackups(list)",
           );
           return list(`Backup schedules for database ${uuid} fetched.`, data);
         }
@@ -308,11 +351,11 @@ export function registerDatabaseTools(server: McpServer) {
           const body = parseBody(
             z.zCreateDatabaseBackupData.shape.body,
             { ...fields, ...(extra ?? {}) },
-            "databaseBackups(create)"
+            "databaseBackups(create)",
           );
           const data = await unwrap(
             sdk.createDatabaseBackup({ path: { uuid }, body }),
-            "databaseBackups(create)"
+            "databaseBackups(create)",
           );
           return ok(`Backup schedule created for database ${uuid}.`, data);
         }
@@ -320,19 +363,19 @@ export function registerDatabaseTools(server: McpServer) {
           requireWrite();
           const backupUuid = requireParam(
             scheduled_backup_uuid,
-            "scheduled_backup_uuid"
+            "scheduled_backup_uuid",
           );
           const body = parseBody(
             z.zUpdateDatabaseBackupData.shape.body,
             { ...fields, ...(extra ?? {}) },
-            "databaseBackups(update)"
+            "databaseBackups(update)",
           );
           const data = await unwrap(
             sdk.updateDatabaseBackup({
               path: { uuid, scheduled_backup_uuid: backupUuid },
               body,
             }),
-            "databaseBackups(update)"
+            "databaseBackups(update)",
           );
           return ok(`Backup schedule ${backupUuid} updated.`, data);
         }
@@ -340,26 +383,26 @@ export function registerDatabaseTools(server: McpServer) {
           requireWrite();
           const backupUuid = requireParam(
             scheduled_backup_uuid,
-            "scheduled_backup_uuid"
+            "scheduled_backup_uuid",
           );
           const data = await unwrap(
             sdk.deleteBackupConfigurationByUuid({
               path: { uuid, scheduled_backup_uuid: backupUuid },
             }),
-            "databaseBackups(delete)"
+            "databaseBackups(delete)",
           );
           return ok(`Backup schedule ${backupUuid} deleted.`, data);
         }
         case "list_executions": {
           const backupUuid = requireParam(
             scheduled_backup_uuid,
-            "scheduled_backup_uuid"
+            "scheduled_backup_uuid",
           );
           const data = await unwrap(
             sdk.listBackupExecutions({
               path: { uuid, scheduled_backup_uuid: backupUuid },
             }),
-            "databaseBackups(list_executions)"
+            "databaseBackups(list_executions)",
           );
           return list(`Executions for backup ${backupUuid} fetched.`, data);
         }
@@ -367,7 +410,7 @@ export function registerDatabaseTools(server: McpServer) {
           requireWrite();
           const backupUuid = requireParam(
             scheduled_backup_uuid,
-            "scheduled_backup_uuid"
+            "scheduled_backup_uuid",
           );
           const executionUuid = requireParam(execution_uuid, "execution_uuid");
           const data = await unwrap(
@@ -378,19 +421,23 @@ export function registerDatabaseTools(server: McpServer) {
                 execution_uuid: executionUuid,
               },
             }),
-            "databaseBackups(delete_execution)"
+            "databaseBackups(delete_execution)",
           );
           return ok(`Backup execution ${executionUuid} deleted.`, data);
         }
       }
-    }
+    },
   );
 
   server.registerTool(
     "databaseEnvs",
     {
       title: "Manage database env vars",
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: true,
+      },
       description:
         "Manage environment variables for a database. Actions: list (secrets masked unless showSecrets), create, update, bulk_update (pass envs array), delete (needs env_uuid).",
       inputSchema: {
@@ -408,7 +455,7 @@ export function registerDatabaseTools(server: McpServer) {
               value: zod.string(),
               is_preview: zod.boolean().optional(),
               is_literal: zod.boolean().optional(),
-            })
+            }),
           )
           .optional()
           .describe("For bulk_update: full list of env vars to apply"),
@@ -420,30 +467,38 @@ export function registerDatabaseTools(server: McpServer) {
         case "list": {
           const data = await unwrap(
             sdk.listEnvsByDatabaseUuid({ path: { uuid } }),
-            "databaseEnvs(list)"
+            "databaseEnvs(list)",
           );
           if (showSecrets) {
-            return listWithMeta(`Env vars for database ${uuid} fetched.`, data, {
-              showSecrets: true,
-            });
+            return listWithMeta(
+              `Env vars for database ${uuid} fetched.`,
+              data,
+              {
+                showSecrets: true,
+              },
+            );
           }
           const masked = Array.isArray(data)
             ? data.map((env) => maskEnvVar(env))
             : data;
-          return listWithMeta(`Env vars for database ${uuid} fetched.`, masked, {
-            secretsMasked: true,
-          });
+          return listWithMeta(
+            `Env vars for database ${uuid} fetched.`,
+            masked,
+            {
+              secretsMasked: true,
+            },
+          );
         }
         case "create": {
           requireWrite();
           const body = parseBody(
             z.zCreateEnvByDatabaseUuidData.shape.body,
             fields,
-            "databaseEnvs(create)"
+            "databaseEnvs(create)",
           );
           const data = await unwrap(
             sdk.createEnvByDatabaseUuid({ path: { uuid }, body }),
-            "databaseEnvs(create)"
+            "databaseEnvs(create)",
           );
           return ok(`Env var ${fields.key} created on database ${uuid}.`, data);
         }
@@ -452,29 +507,34 @@ export function registerDatabaseTools(server: McpServer) {
           const body = parseBody(
             z.zUpdateEnvByDatabaseUuidData.shape.body,
             fields,
-            "databaseEnvs(update)"
+            "databaseEnvs(update)",
           );
           const data = await unwrap(
             sdk.updateEnvByDatabaseUuid({ path: { uuid }, body }),
-            "databaseEnvs(update)"
+            "databaseEnvs(update)",
           );
           return ok(`Env var ${fields.key} updated on database ${uuid}.`, data);
         }
         case "bulk_update": {
           requireWrite();
           if (!envs || envs.length === 0) {
-            throw new Error("databaseEnvs(bulk_update): envs array is required");
+            throw new Error(
+              "databaseEnvs(bulk_update): envs array is required",
+            );
           }
           const body = parseBody(
             z.zUpdateEnvsByDatabaseUuidData.shape.body,
             { data: envs },
-            "databaseEnvs(bulk_update)"
+            "databaseEnvs(bulk_update)",
           );
           const data = await unwrap(
             sdk.updateEnvsByDatabaseUuid({ path: { uuid }, body }),
-            "databaseEnvs(bulk_update)"
+            "databaseEnvs(bulk_update)",
           );
-          return ok(`${envs.length} env vars applied to database ${uuid}.`, data);
+          return ok(
+            `${envs.length} env vars applied to database ${uuid}.`,
+            data,
+          );
         }
         case "delete": {
           requireWrite();
@@ -483,11 +543,11 @@ export function registerDatabaseTools(server: McpServer) {
           }
           const data = await unwrap(
             sdk.deleteEnvByDatabaseUuid({ path: { uuid, env_uuid } }),
-            "databaseEnvs(delete)"
+            "databaseEnvs(delete)",
           );
           return ok(`Env var ${env_uuid} deleted from database ${uuid}.`, data);
         }
       }
-    }
+    },
   );
 }

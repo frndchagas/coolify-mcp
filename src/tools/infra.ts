@@ -17,7 +17,12 @@ export function registerInfraTools(server: McpServer) {
     "updateServer",
     {
       title: "Update server",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       description:
         "Update a server by UUID. Common fields are exposed; any other Coolify server field can go in `extra`.",
       inputSchema: {
@@ -39,21 +44,25 @@ export function registerInfraTools(server: McpServer) {
       const body = parseBody(
         z.zUpdateServerByUuidData.shape.body,
         { ...fields, ...(extra ?? {}) },
-        "updateServer"
+        "updateServer",
       );
       const data = await unwrap(
         sdk.updateServerByUuid({ path: { uuid }, body }),
-        "updateServer"
+        "updateServer",
       );
       return ok(`Server ${uuid} updated.`, redactSecrets(data));
-    }
+    },
   );
 
   server.registerTool(
     "deleteServer",
     {
       title: "Delete server",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description: "Delete a server by UUID.",
       inputSchema: { uuid: zod.string() },
     },
@@ -62,14 +71,14 @@ export function registerInfraTools(server: McpServer) {
       await confirmDestructive(
         server,
         `Delete server ${uuid}`,
-        "Removes the server from Coolify. Resources on it stop being managed. Not recoverable."
+        "Removes the server from Coolify. Resources on it stop being managed. Not recoverable.",
       );
       const data = await unwrap(
         sdk.deleteServerByUuid({ path: { uuid } }),
-        "deleteServer"
+        "deleteServer",
       );
       return ok(`Server ${uuid} deleted.`, data);
-    }
+    },
   );
 
   server.registerTool(
@@ -84,10 +93,10 @@ export function registerInfraTools(server: McpServer) {
     async ({ uuid }) => {
       const data = await unwrap(
         sdk.getResourcesByServerUuid({ path: { uuid } }),
-        "getServerResources"
+        "getServerResources",
       );
       return list(`Resources on server ${uuid} fetched.`, data);
-    }
+    },
   );
 
   server.registerTool(
@@ -101,10 +110,10 @@ export function registerInfraTools(server: McpServer) {
     async ({ uuid }) => {
       const data = await unwrap(
         sdk.getDomainsByServerUuid({ path: { uuid } }),
-        "getServerDomains"
+        "getServerDomains",
       );
       return list(`Domains on server ${uuid} fetched.`, data);
-    }
+    },
   );
 
   server.registerTool(
@@ -122,23 +131,28 @@ export function registerInfraTools(server: McpServer) {
     async ({ uuid, showSecrets }) => {
       const data = await unwrap(
         sdk.getPrivateKeyByUuid({ path: { uuid } }),
-        "getPrivateKey"
+        "getPrivateKey",
       );
       if (showSecrets) {
         return ok(`Private key ${uuid} fetched.`, data);
       }
       return ok(
         `Private key ${uuid} fetched. Key material masked by default.`,
-        redactSecrets(data)
+        redactSecrets(data),
       );
-    }
+    },
   );
 
   server.registerTool(
     "updatePrivateKey",
     {
       title: "Update private key",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       description:
         "Update an SSH private key by UUID. Name, description, and private_key are optional.",
       inputSchema: {
@@ -150,17 +164,21 @@ export function registerInfraTools(server: McpServer) {
       requireWrite();
       const data = await unwrap(
         sdk.updatePrivateKey({ path: { uuid }, body }),
-        "updatePrivateKey"
+        "updatePrivateKey",
       );
       return ok("Private key updated.", redactSecrets(data));
-    }
+    },
   );
 
   server.registerTool(
     "deletePrivateKey",
     {
       title: "Delete private key",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description:
         "Delete an SSH private key by UUID. Not recoverable from Coolify once gone.",
       inputSchema: { uuid: zod.string() },
@@ -170,14 +188,14 @@ export function registerInfraTools(server: McpServer) {
       await confirmDestructive(
         server,
         `Delete private key ${uuid}`,
-        "The SSH key is not recoverable from Coolify once gone; servers using it lose access."
+        "The SSH key is not recoverable from Coolify once gone; servers using it lose access.",
       );
       const data = await unwrap(
         sdk.deletePrivateKeyByUuid({ path: { uuid } }),
-        "deletePrivateKey"
+        "deletePrivateKey",
       );
       return ok(`Private key ${uuid} deleted.`, data);
-    }
+    },
   );
 
   server.registerTool(
@@ -191,10 +209,13 @@ export function registerInfraTools(server: McpServer) {
     async ({ github_app_id }) => {
       const data = await unwrap(
         sdk.loadRepositories({ path: { github_app_id } }),
-        "getGithubAppRepositories"
+        "getGithubAppRepositories",
       );
-      return list(`Repositories for GitHub App ${github_app_id} fetched.`, data);
-    }
+      return list(
+        `Repositories for GitHub App ${github_app_id} fetched.`,
+        data,
+      );
+    },
   );
 
   server.registerTool(
@@ -212,9 +233,9 @@ export function registerInfraTools(server: McpServer) {
     async ({ github_app_id, owner, repo }) => {
       const data = await unwrap(
         sdk.loadBranches({ path: { github_app_id, owner, repo } }),
-        "getGithubAppBranches"
+        "getGithubAppBranches",
       );
       return list(`Branches for ${owner}/${repo} fetched.`, data);
-    }
+    },
   );
 }

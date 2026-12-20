@@ -61,10 +61,10 @@ describe("buildServerHints", () => {
 
   it("reports empty servers and all-healthy servers", () => {
     expect(buildServerHints({ total: 0, unhealthy: [] }).join(" ")).toContain(
-      "No resources"
+      "No resources",
     );
     expect(buildServerHints({ total: 4, unhealthy: [] }).join(" ")).toContain(
-      "running status"
+      "running status",
     );
   });
 });

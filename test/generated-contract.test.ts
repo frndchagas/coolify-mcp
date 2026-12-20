@@ -14,25 +14,37 @@ const mutatingOperations = [
     "start application",
     "/applications/{uuid}/start",
     (client: ReturnType<typeof transport>) =>
-      sdk.startApplicationByUuid({ client: client as never, path: { uuid: "app" } }),
+      sdk.startApplicationByUuid({
+        client: client as never,
+        path: { uuid: "app" },
+      }),
   ],
   [
     "stop application",
     "/applications/{uuid}/stop",
     (client: ReturnType<typeof transport>) =>
-      sdk.stopApplicationByUuid({ client: client as never, path: { uuid: "app" } }),
+      sdk.stopApplicationByUuid({
+        client: client as never,
+        path: { uuid: "app" },
+      }),
   ],
   [
     "restart application",
     "/applications/{uuid}/restart",
     (client: ReturnType<typeof transport>) =>
-      sdk.restartApplicationByUuid({ client: client as never, path: { uuid: "app" } }),
+      sdk.restartApplicationByUuid({
+        client: client as never,
+        path: { uuid: "app" },
+      }),
   ],
   [
     "start database",
     "/databases/{uuid}/start",
     (client: ReturnType<typeof transport>) =>
-      sdk.startDatabaseByUuid({ client: client as never, path: { uuid: "db" } }),
+      sdk.startDatabaseByUuid({
+        client: client as never,
+        path: { uuid: "db" },
+      }),
   ],
   [
     "stop database",
@@ -44,37 +56,55 @@ const mutatingOperations = [
     "restart database",
     "/databases/{uuid}/restart",
     (client: ReturnType<typeof transport>) =>
-      sdk.restartDatabaseByUuid({ client: client as never, path: { uuid: "db" } }),
+      sdk.restartDatabaseByUuid({
+        client: client as never,
+        path: { uuid: "db" },
+      }),
   ],
   [
     "start service",
     "/services/{uuid}/start",
     (client: ReturnType<typeof transport>) =>
-      sdk.startServiceByUuid({ client: client as never, path: { uuid: "service" } }),
+      sdk.startServiceByUuid({
+        client: client as never,
+        path: { uuid: "service" },
+      }),
   ],
   [
     "stop service",
     "/services/{uuid}/stop",
     (client: ReturnType<typeof transport>) =>
-      sdk.stopServiceByUuid({ client: client as never, path: { uuid: "service" } }),
+      sdk.stopServiceByUuid({
+        client: client as never,
+        path: { uuid: "service" },
+      }),
   ],
   [
     "restart service",
     "/services/{uuid}/restart",
     (client: ReturnType<typeof transport>) =>
-      sdk.restartServiceByUuid({ client: client as never, path: { uuid: "service" } }),
+      sdk.restartServiceByUuid({
+        client: client as never,
+        path: { uuid: "service" },
+      }),
   ],
   [
     "deploy",
     "/deploy",
     (client: ReturnType<typeof transport>) =>
-      sdk.deployByTagOrUuid({ client: client as never, query: { uuid: "app" } }),
+      sdk.deployByTagOrUuid({
+        client: client as never,
+        query: { uuid: "app" },
+      }),
   ],
   [
     "validate server",
     "/servers/{uuid}/validate",
     (client: ReturnType<typeof transport>) =>
-      sdk.validateServerByUuid({ client: client as never, path: { uuid: "server" } }),
+      sdk.validateServerByUuid({
+        client: client as never,
+        path: { uuid: "server" },
+      }),
   ],
 ] as const;
 

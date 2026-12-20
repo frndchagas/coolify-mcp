@@ -2,9 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // Mock the generated SDK: every real export becomes a recordable vi.fn, so
 // the modules under test hit fakes instead of HTTP.
-const sdkCalls = vi.hoisted(
-  () => new Map<string, ReturnType<typeof vi.fn>>()
-);
+const sdkCalls = vi.hoisted(() => new Map<string, ReturnType<typeof vi.fn>>());
 vi.mock("../src/generated/sdk.gen.js", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   const mocked: Record<string, unknown> = {};
@@ -21,7 +19,10 @@ import { registerInfraTools } from "../src/tools/infra.js";
 import { registerResourceTools } from "../src/tools/resources.js";
 import { registerServiceTools } from "../src/tools/services.js";
 
-type Handler = (args: Record<string, unknown>, extra?: unknown) => Promise<unknown>;
+type Handler = (
+  args: Record<string, unknown>,
+  extra?: unknown,
+) => Promise<unknown>;
 
 interface CollectedTool {
   config: {
@@ -38,11 +39,15 @@ interface CollectedTool {
 }
 
 function collectTools(
-  register: (server: never) => void
+  register: (server: never) => void,
 ): Map<string, CollectedTool> {
   const tools = new Map<string, CollectedTool>();
   const fake = {
-    registerTool(name: string, config: CollectedTool["config"], handler: Handler) {
+    registerTool(
+      name: string,
+      config: CollectedTool["config"],
+      handler: Handler,
+    ) {
       tools.set(name, { config, handler });
     },
   };
@@ -90,7 +95,7 @@ describe("database tools dispatch", () => {
         type: "redis",
         project_uuid: "p",
         server_uuid: "s",
-      })
+      }),
     ).rejects.toThrow(/environment_name or environment_uuid/);
   });
 
@@ -100,9 +105,11 @@ describe("database tools dispatch", () => {
         type: "redis",
         project_uuid: "p",
         environment_name: "prod",
-      })
+      }),
     ).rejects.toThrow(/createDatabase\(redis\).*server_uuid/s);
-    expect(sdkCalls.get("createDatabaseRedis")?.mock.calls ?? []).toHaveLength(0);
+    expect(sdkCalls.get("createDatabaseRedis")?.mock.calls ?? []).toHaveLength(
+      0,
+    );
   });
 
   it("controlDatabase maps actions to start/stop/restart endpoints", async () => {
@@ -116,10 +123,10 @@ describe("database tools dispatch", () => {
   it("databaseBackups requires scheduled_backup_uuid for update and delete", async () => {
     const backups = tools.get("databaseBackups")!.handler;
     await expect(
-      backups({ uuid: "db1", action: "update", frequency: "0 0 * * *" })
+      backups({ uuid: "db1", action: "update", frequency: "0 0 * * *" }),
     ).rejects.toThrow(/scheduled_backup_uuid is required/);
     await expect(backups({ uuid: "db1", action: "delete" })).rejects.toThrow(
-      /scheduled_backup_uuid is required/
+      /scheduled_backup_uuid is required/,
     );
   });
 
@@ -147,16 +154,16 @@ describe("service tools dispatch", () => {
   it("serviceEnvs bulk_update requires a non-empty envs array and wraps it as {data}", async () => {
     const envs = tools.get("serviceEnvs")!.handler;
     await expect(envs({ uuid: "svc", action: "bulk_update" })).rejects.toThrow(
-      /envs array is required/
+      /envs array is required/,
     );
     await envs({
       uuid: "svc",
       action: "bulk_update",
       envs: [{ key: "A", value: "1" }],
     });
-    expect(sdkFn("updateEnvsByServiceUuid").mock.calls[0][0].body.data).toEqual([
-      { key: "A", value: "1" },
-    ]);
+    expect(sdkFn("updateEnvsByServiceUuid").mock.calls[0][0].body.data).toEqual(
+      [{ key: "A", value: "1" }],
+    );
   });
 });
 
@@ -172,16 +179,16 @@ describe("resource tools dispatch", () => {
       mount_path: "/data",
       resource_uuid: "sub1",
     });
-    expect(sdkFn("createStorageByServiceUuid").mock.calls[0][0].body.mount_path).toBe(
-      "/data"
-    );
+    expect(
+      sdkFn("createStorageByServiceUuid").mock.calls[0][0].body.mount_path,
+    ).toBe("/data");
     await expect(
       tools.get("storages")!.handler({
         resource: "application",
         uuid: "app",
         action: "create",
         type: "persistent",
-      })
+      }),
     ).rejects.toThrow(/mount_path/);
   });
 
@@ -194,7 +201,9 @@ describe("resource tools dispatch", () => {
       type: "persistent",
       mount_path: "/data2",
     });
-    expect(sdkFn("updateStorageByDatabaseUuid").mock.calls[0][0].body.uuid).toBe("st1");
+    expect(
+      sdkFn("updateStorageByDatabaseUuid").mock.calls[0][0].body.uuid,
+    ).toBe("st1");
   });
 
   it("scheduledTasks requires task_uuid where the API needs one", async () => {
@@ -203,7 +212,7 @@ describe("resource tools dispatch", () => {
         resource: "application",
         uuid: "app",
         action: "delete",
-      })
+      }),
     ).rejects.toThrow(/task_uuid is required/);
   });
 
@@ -227,7 +236,9 @@ describe("infra tools dispatch", () => {
       .mockResolvedValueOnce(keyResponse);
     const masked = (await tools
       .get("getPrivateKey")!
-      .handler({ uuid: "k1" })) as { structuredContent: Record<string, unknown> };
+      .handler({ uuid: "k1" })) as {
+      structuredContent: Record<string, unknown>;
+    };
     expect(masked.structuredContent.private_key).toBe("********");
 
     const revealed = (await tools
@@ -268,8 +279,14 @@ describe("tool catalog smoke test", () => {
     }
     expect(all.size).toBe(24);
     for (const [name, tool] of all) {
-      expect(tool.config.description, `${name} needs a description`).toBeTruthy();
-      expect(tool.config.inputSchema, `${name} needs an inputSchema`).toBeTruthy();
+      expect(
+        tool.config.description,
+        `${name} needs a description`,
+      ).toBeTruthy();
+      expect(
+        tool.config.inputSchema,
+        `${name} needs an inputSchema`,
+      ).toBeTruthy();
     }
   });
 
@@ -285,11 +302,11 @@ describe("tool catalog smoke test", () => {
         expect(annotations, `${name} needs annotations`).toBeTruthy();
         expect(
           annotations?.openWorldHint,
-          `${name} talks to the Coolify API, so openWorldHint should be true`
+          `${name} talks to the Coolify API, so openWorldHint should be true`,
         ).toBe(true);
         expect(
           annotations?.readOnlyHint && annotations?.destructiveHint,
-          `${name} cannot be both read-only and destructive`
+          `${name} cannot be both read-only and destructive`,
         ).toBeFalsy();
       }
     }
