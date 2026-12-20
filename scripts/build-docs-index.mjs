@@ -1,5 +1,5 @@
 // Builds docs-index.json from the official Coolify documentation repo
-// (coollabsio/coolify-docs, branch main). Run on demand via `npm run docs:index`
+// (coollabsio/coolify-docs, branch main). Run on demand via `bun run docs:index`
 // and commit the result — the searchDocs tool reads it locally at runtime.
 
 import { execFileSync } from "node:child_process";

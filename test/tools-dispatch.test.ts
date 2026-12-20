@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 // Mock the generated SDK: every real export becomes a recordable vi.fn, so
 // the modules under test hit fakes instead of HTTP.
 const sdkCalls = vi.hoisted(
-  () => new Map<string, ReturnType<typeof import("vitest").vi.fn>>()
+  () => new Map<string, ReturnType<typeof vi.fn>>()
 );
 vi.mock("../src/generated/sdk.gen.js", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();

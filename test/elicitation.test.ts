@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { confirmDestructive } from "../src/tools/common.js";
 
 function fakeServer(
   capabilities: Record<string, unknown> | undefined,
   elicitResult?: Record<string, unknown>
 ) {
-  const elicitInput = vi.fn(async () => elicitResult ?? { action: "accept" });
+  const elicitInput = vi.fn(
+    async (_params: { message: string }) => elicitResult ?? { action: "accept" }
+  );
   const server = {
     server: {
       getClientCapabilities: () => capabilities,

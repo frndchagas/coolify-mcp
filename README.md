@@ -281,19 +281,26 @@ On MCP clients that support [elicitation](https://modelcontextprotocol.io/specif
 
 ## Development
 
+Requires [Bun](https://bun.sh) 1.5.0+ (and Node 18+ to verify the published `dist/` entrypoint).
+
 ```bash
 git clone https://github.com/frndchagas/coolify-mcp.git
 cd coolify-mcp
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 ### Scripts
 
 ```bash
-npm run dev            # Run in development mode
-npm run build          # Build TypeScript
-npm run generate       # Fetch the pinned OpenAPI spec and regenerate types
+bun run dev            # Run in development mode with Bun
+bun run build          # Build Node-compatible ESM output to dist/
+bun run typecheck      # Typecheck src/ and test/ with bun check
+bun run lint           # Lint with bun lint
+bun run format         # Format with bun fmt
+bun run format:check   # Check formatting with bun fmt --check
+bun run test           # Run tests with bun test
+bun run generate       # Fetch the pinned OpenAPI spec and regenerate types
 ```
 
 ### Pinned Coolify Version
@@ -301,7 +308,7 @@ npm run generate       # Fetch the pinned OpenAPI spec and regenerate types
 Version is defined in `src/coolify/constants.ts`. To update:
 
 1. Edit `COOLIFY_VERSION` in `src/coolify/constants.ts`
-2. Run `npm run generate`
+2. Run `bun run generate`
 
 ## Registry Listings
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { buildHints, matchApplication } from "../src/tools/diagnostics.js";
 import {
   extractDeploymentLogTail,

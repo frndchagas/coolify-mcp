@@ -1,0 +1,26 @@
+[lint]
+ignorePatterns = [
+  "dist/**",
+  "src/generated/**",
+  "node_modules/**",
+  "scripts/**",
+  "demo/**",
+  "coverage/**",
+  "**/*.mjs",
+]
+
+[lint.rules]
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_" }]
+
+[fmt]
+ignorePatterns = [
+  "dist/**",
+  "src/generated/**",
+  "coverage/**",
+  "docs-index.json",
+  "CHANGELOG.md",
+]
+
+[test]
+coveragePathIgnorePatterns = ["src/generated/**"]

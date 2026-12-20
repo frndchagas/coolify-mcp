@@ -8,7 +8,7 @@ calls and their output are genuine.
 To re-record after changing the tools:
 
 ```bash
-npm run build
+bun run build
 node demo/fake-coolify.mjs &            # fictional API on :7799
 asciinema rec demo.cast --overwrite --window-size 118x28 -c "node demo/demo.mjs"
 agg --theme monokai --font-size 15 --idle-time-limit 2 demo.cast docs/demo.gif
