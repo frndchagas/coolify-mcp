@@ -41,11 +41,11 @@ function toAppRefs(items: unknown[]): AppRef[] {
 // environment (by name or uuid).
 async function collectProjectApplications(
   projectUuid: string,
-  environment?: string
+  environment?: string,
 ): Promise<AppRef[]> {
   const environments = await unwrap(
     sdk.getEnvironments({ path: { uuid: projectUuid } }),
-    "collectProjectApplications"
+    "collectProjectApplications",
   );
   const envList = (Array.isArray(environments) ? environments : [])
     .filter(isRecord)
@@ -68,7 +68,7 @@ async function collectProjectApplications(
       sdk.getEnvironmentByNameOrUuid({
         path: { uuid: projectUuid, environment_name_or_uuid: ref },
       }),
-      "collectProjectApplications"
+      "collectProjectApplications",
     );
     if (isRecord(detail) && Array.isArray(detail.applications)) {
       apps.push(...toAppRefs(detail.applications));
@@ -80,9 +80,7 @@ async function collectProjectApplications(
 function describeApps(apps: AppRef[], max = 8): string {
   const names = apps.map((app) => app.name);
   const shown = names.slice(0, max).join(", ");
-  return names.length > max
-    ? `${shown} and ${names.length - max} more`
-    : shown;
+  return names.length > max ? `${shown} and ${names.length - max} more` : shown;
 }
 
 export function registerBatchTools(server: McpServer) {
@@ -128,14 +126,14 @@ export function registerBatchTools(server: McpServer) {
           .filter(isRecord)
           .map((s) => pickFields(s, ["uuid", "name", "status"])),
         running_deployments: (normalizeItems(deployments) ?? []).map(
-          summarizeResource
+          summarizeResource,
         ),
       };
       return ok(
         `Infrastructure: ${overview.servers.length} servers, ${overview.projects.length} projects, ${overview.applications.length} applications, ${overview.databases.length} databases, ${overview.services.length} services, ${overview.running_deployments.length} running deployments.`,
-        redactSecrets(overview)
+        redactSecrets(overview),
       );
-    }
+    },
   );
 
   server.registerTool(
@@ -149,14 +147,18 @@ export function registerBatchTools(server: McpServer) {
     async () => {
       const data = await unwrap(sdk.healthcheck(), "getHealth");
       return ok("Coolify API is healthy.", { health: data });
-    }
+    },
   );
 
   server.registerTool(
     "restartProjectApps",
     {
       title: "Restart all project applications",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description:
         "Restart every application in a project (optionally a single environment). Asks for confirmation on clients that support elicitation.",
       inputSchema: {
@@ -171,23 +173,30 @@ export function registerBatchTools(server: McpServer) {
       requireWrite();
       const apps = await collectProjectApplications(project_uuid, environment);
       if (apps.length === 0) {
-        return ok("No applications found in the project — nothing to restart.", {
-          restarted: [],
-        });
+        return ok(
+          "No applications found in the project — nothing to restart.",
+          {
+            restarted: [],
+          },
+        );
       }
       await confirmDestructive(
         server,
         `Restart ${apps.length} application(s)`,
-        `Project ${project_uuid}${environment ? `, environment ${environment}` : ""}: ${describeApps(apps)}. Each app is briefly unavailable while restarting.`
+        `Project ${project_uuid}${environment ? `, environment ${environment}` : ""}: ${describeApps(apps)}. Each app is briefly unavailable while restarting.`,
       );
       const results: Record<string, string>[] = [];
       for (const app of apps) {
         try {
           await unwrap(
             sdk.restartApplicationByUuid({ path: { uuid: app.uuid } }),
-            "restartProjectApps"
+            "restartProjectApps",
           );
-          results.push({ uuid: app.uuid, name: app.name, result: "restarting" });
+          results.push({
+            uuid: app.uuid,
+            name: app.name,
+            result: "restarting",
+          });
         } catch (error) {
           results.push({
             uuid: app.uuid,
@@ -201,16 +210,20 @@ export function registerBatchTools(server: McpServer) {
         failed === 0
           ? `Restart requested for ${results.length} application(s).`
           : `Restart requested; ${failed} of ${results.length} failed.`,
-        { results }
+        { results },
       );
-    }
+    },
   );
 
   server.registerTool(
     "redeployProject",
     {
       title: "Redeploy all project applications",
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: true,
+      },
       description:
         "Trigger a deployment for every application in a project (optionally a single environment). Asks for confirmation on clients that support elicitation.",
       inputSchema: {
@@ -230,23 +243,30 @@ export function registerBatchTools(server: McpServer) {
       await confirmDestructive(
         server,
         `Redeploy ${apps.length} application(s)`,
-        `Project ${project_uuid}${environment ? `, environment ${environment}` : ""}: ${describeApps(apps)}.`
+        `Project ${project_uuid}${environment ? `, environment ${environment}` : ""}: ${describeApps(apps)}.`,
       );
       const data = await unwrap(
         sdk.deployByTagOrUuid({
           query: { uuid: apps.map((app) => app.uuid).join(","), force },
         }),
-        "redeployProject"
+        "redeployProject",
       );
-      return ok(`Deployment triggered for ${apps.length} application(s).`, data);
-    }
+      return ok(
+        `Deployment triggered for ${apps.length} application(s).`,
+        data,
+      );
+    },
   );
 
   server.registerTool(
     "stopAllApplications",
     {
       title: "Emergency stop applications",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description:
         "Stop every running application, optionally restricted to one project. Asks for confirmation on clients that support elicitation, stating the blast radius.",
       inputSchema: {
@@ -262,24 +282,29 @@ export function registerBatchTools(server: McpServer) {
       if (project_uuid) {
         candidates = await collectProjectApplications(project_uuid);
       } else {
-        const apps = await unwrap(sdk.listApplications(), "stopAllApplications");
+        const apps = await unwrap(
+          sdk.listApplications(),
+          "stopAllApplications",
+        );
         candidates = toAppRefs(normalizeItems(apps) ?? []);
       }
       const running = candidates.filter((app) => isRunning(app.status));
       if (running.length === 0) {
-        return ok("No running applications — nothing to stop.", { stopped: [] });
+        return ok("No running applications — nothing to stop.", {
+          stopped: [],
+        });
       }
       await confirmDestructive(
         server,
         `EMERGENCY STOP: take down ${running.length} running application(s)`,
-        `${project_uuid ? `Project ${project_uuid}: ` : "Entire estate: "}${describeApps(running)}.`
+        `${project_uuid ? `Project ${project_uuid}: ` : "Entire estate: "}${describeApps(running)}.`,
       );
       const results: Record<string, string>[] = [];
       for (const app of running) {
         try {
           await unwrap(
             sdk.stopApplicationByUuid({ path: { uuid: app.uuid } }),
-            "stopAllApplications"
+            "stopAllApplications",
           );
           results.push({ uuid: app.uuid, name: app.name, result: "stopped" });
         } catch (error) {
@@ -295,9 +320,9 @@ export function registerBatchTools(server: McpServer) {
         failed === 0
           ? `${results.length} application(s) stopped.`
           : `${results.length - failed} stopped, ${failed} failed.`,
-        { results }
+        { results },
       );
-    }
+    },
   );
 }
 

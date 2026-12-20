@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   DocEntry,
   makeSnippet,
@@ -32,7 +32,7 @@ describe("scoreDoc", () => {
   it("weights title > headings > body", () => {
     const [compose, envVars] = fakeIndex;
     expect(scoreDoc(compose, ["docker"], true)).toBeGreaterThan(
-      scoreDoc(envVars, ["variables"], true) > 0 ? 0 : 0
+      scoreDoc(envVars, ["variables"], true) > 0 ? 0 : 0,
     );
     expect(scoreDoc(compose, ["compose"], true)).toBeGreaterThanOrEqual(5 + 2);
     expect(scoreDoc(envVars, ["environment"], true)).toBeGreaterThanOrEqual(5);
@@ -40,7 +40,9 @@ describe("scoreDoc", () => {
 
   it("returns 0 in AND mode when a term is missing", () => {
     expect(scoreDoc(fakeIndex[2], ["backups", "docker"], true)).toBe(0);
-    expect(scoreDoc(fakeIndex[2], ["backups", "docker"], false)).toBeGreaterThan(0);
+    expect(
+      scoreDoc(fakeIndex[2], ["backups", "docker"], false),
+    ).toBeGreaterThan(0);
   });
 });
 
@@ -76,7 +78,7 @@ describe("makeSnippet", () => {
 describe("bundled index integration", () => {
   it("real docs-index.json answers a docker compose query", () => {
     const index = JSON.parse(
-      readFileSync(new URL("../docs-index.json", import.meta.url), "utf8")
+      readFileSync(new URL("../docs-index.json", import.meta.url), "utf8"),
     ) as DocEntry[];
     expect(index.length).toBeGreaterThan(300);
     const results = searchDocsIndex(index, "docker compose environment");

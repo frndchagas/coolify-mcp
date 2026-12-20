@@ -17,7 +17,7 @@ function asString(value: unknown): string {
 // Match a server by uuid, name, or IP (case-insensitive, exact).
 export function matchServer(
   servers: unknown[],
-  identifier: string
+  identifier: string,
 ): Record<string, unknown>[] {
   const ident = identifier.trim().toLowerCase();
   return servers.filter((srv): srv is Record<string, unknown> => {
@@ -43,12 +43,12 @@ export function buildServerHints(input: {
       `${input.unhealthy.length} resource(s) not running (${input.unhealthy
         .slice(0, 5)
         .map((r) => `${r.name}: ${r.status}`)
-        .join(", ")}) — inspect with diagnoseApp or getLogs, or start them.`
+        .join(", ")}) — inspect with diagnoseApp or getLogs, or start them.`,
     );
   }
   if (hints.length === 0) {
     hints.push(
-      "All resources report a running status. If the server itself seems unreachable, run validateServer."
+      "All resources report a running status. If the server itself seems unreachable, run validateServer.",
     );
   }
   return hints;
@@ -58,7 +58,7 @@ export function buildServerHints(input: {
 // match on substring so "app.example.com" finds "https://app.example.com").
 export function matchApplication(
   apps: unknown[],
-  identifier: string
+  identifier: string,
 ): Record<string, unknown>[] {
   const ident = identifier.trim().toLowerCase();
   return apps.filter((app): app is Record<string, unknown> => {
@@ -82,12 +82,15 @@ export function buildHints(input: {
   }
   if (input.latestDeploymentStatus === "failed") {
     hints.push(
-      "Latest deployment failed — the log tail below shows the last build output; fix and redeploy with deploy({ uuid, wait: true })."
+      "Latest deployment failed — the log tail below shows the last build output; fix and redeploy with deploy({ uuid, wait: true }).",
     );
   }
-  if (input.latestDeploymentStatus === "in_progress" || input.latestDeploymentStatus === "queued") {
+  if (
+    input.latestDeploymentStatus === "in_progress" ||
+    input.latestDeploymentStatus === "queued"
+  ) {
     hints.push(
-      "A deployment is currently running — follow it with getDeployment or deploy({ uuid, wait: true }) next time."
+      "A deployment is currently running — follow it with getDeployment or deploy({ uuid, wait: true }) next time.",
     );
   }
   // Coolify statuses combine state and health ("exited:unhealthy",
@@ -97,15 +100,17 @@ export function buildHints(input: {
   const state = status.split(":")[0];
   if (state.includes("exited") || state.includes("stopped")) {
     hints.push(
-      "The application container is not running — startApplication({ uuid }) or check the runtime log tail for the crash reason."
+      "The application container is not running — startApplication({ uuid }) or check the runtime log tail for the crash reason.",
     );
   } else if (status.includes("unhealthy") || status.includes("degraded")) {
     hints.push(
-      "The application is running but unhealthy — inspect the runtime logs and health check configuration."
+      "The application is running but unhealthy — inspect the runtime logs and health check configuration.",
     );
   }
   if (hints.length === 0) {
-    hints.push("No obvious problem detected from status and recent deployments.");
+    hints.push(
+      "No obvious problem detected from status and recent deployments.",
+    );
   }
   return hints;
 }
@@ -126,7 +131,7 @@ export function registerDiagnosticsTools(server: McpServer) {
       const servers = await unwrap(sdk.listServers(), "diagnoseServer");
       const matches = matchServer(
         Array.isArray(servers) ? servers : [],
-        identifier
+        identifier,
       );
       if (matches.length === 0) {
         const known = (Array.isArray(servers) ? servers : [])
@@ -134,7 +139,7 @@ export function registerDiagnosticsTools(server: McpServer) {
           .map((srv) => `${asString(srv.name)} (${asString(srv.ip)})`)
           .slice(0, 20);
         throw new Error(
-          `diagnoseServer: no server matches "${identifier}". Known servers: ${known.join(", ") || "none"}`
+          `diagnoseServer: no server matches "${identifier}". Known servers: ${known.join(", ") || "none"}`,
         );
       }
       if (matches.length > 1) {
@@ -142,9 +147,9 @@ export function registerDiagnosticsTools(server: McpServer) {
           `Identifier "${identifier}" matches ${matches.length} servers — pick one by uuid.`,
           {
             candidates: matches.map((srv) =>
-              pickFields(srv, ["uuid", "name", "ip"])
+              pickFields(srv, ["uuid", "name", "ip"]),
             ),
-          }
+          },
         );
       }
 
@@ -153,9 +158,12 @@ export function registerDiagnosticsTools(server: McpServer) {
       const [resourcesRaw, domainsRaw] = await Promise.all([
         unwrap(
           sdk.getResourcesByServerUuid({ path: { uuid } }),
-          "diagnoseServer"
+          "diagnoseServer",
         ),
-        unwrap(sdk.getDomainsByServerUuid({ path: { uuid } }), "diagnoseServer"),
+        unwrap(
+          sdk.getDomainsByServerUuid({ path: { uuid } }),
+          "diagnoseServer",
+        ),
       ]);
 
       const resources = (normalizeItems(resourcesRaw) ?? [])
@@ -176,20 +184,29 @@ export function registerDiagnosticsTools(server: McpServer) {
 
       const hints = buildServerHints({ total: resources.length, unhealthy });
       return ok(
-        `Diagnosis for server ${asString(srv.name) || uuid}: ${resources.length} resources (${Object.entries(statusBreakdown)
-          .map(([s, n]) => `${n} ${s}`)
-          .join(", ") || "none"}).`,
+        `Diagnosis for server ${asString(srv.name) || uuid}: ${resources.length} resources (${
+          Object.entries(statusBreakdown)
+            .map(([s, n]) => `${n} ${s}`)
+            .join(", ") || "none"
+        }).`,
         {
           server: redactSecrets(
-            pickFields(srv, ["uuid", "name", "ip", "user", "port", "proxy_type"])
+            pickFields(srv, [
+              "uuid",
+              "name",
+              "ip",
+              "user",
+              "port",
+              "proxy_type",
+            ]),
           ),
           resources,
           status_breakdown: statusBreakdown,
           domains: domainsRaw,
           hints,
-        }
+        },
       );
-    }
+    },
   );
 
   server.registerTool(
@@ -224,7 +241,7 @@ export function registerDiagnosticsTools(server: McpServer) {
           .filter((name) => name !== "")
           .slice(0, 25);
         throw new Error(
-          `diagnoseApp: no application matches "${identifier}". Known applications: ${known.join(", ") || "none"}`
+          `diagnoseApp: no application matches "${identifier}". Known applications: ${known.join(", ") || "none"}`,
         );
       }
       if (matches.length > 1) {
@@ -232,9 +249,9 @@ export function registerDiagnosticsTools(server: McpServer) {
           `Identifier "${identifier}" matches ${matches.length} applications — pick one by uuid.`,
           {
             candidates: matches.map((app) =>
-              pickFields(app, ["uuid", "name", "fqdn", "status"])
+              pickFields(app, ["uuid", "name", "fqdn", "status"]),
             ),
-          }
+          },
         );
       }
 
@@ -244,7 +261,7 @@ export function registerDiagnosticsTools(server: McpServer) {
 
       const deploymentsRaw = await unwrap(
         sdk.listDeploymentsByAppUuid({ path: { uuid }, query: { take: 5 } }),
-        "diagnoseApp"
+        "diagnoseApp",
       );
       const deployments = (normalizeItems(deploymentsRaw) ?? [])
         .filter(isRecord)
@@ -256,19 +273,21 @@ export function registerDiagnosticsTools(server: McpServer) {
             "commit",
             "commit_message",
             "is_webhook",
-          ])
+          ]),
         );
       const latest = deployments[0];
       const latestStatus = latest ? asString(latest.status) : undefined;
 
       let failedLogTail: string[] | undefined;
-      const lastFailed = deployments.find((d) => asString(d.status) === "failed");
+      const lastFailed = deployments.find(
+        (d) => asString(d.status) === "failed",
+      );
       if (lastFailed && typeof lastFailed.deployment_uuid === "string") {
         const failedDeployment = await unwrap(
           sdk.getDeploymentByUuid({
             path: { uuid: lastFailed.deployment_uuid },
           }),
-          "diagnoseApp"
+          "diagnoseApp",
         );
         if (isRecord(failedDeployment)) {
           failedLogTail = extractDeploymentLogTail(failedDeployment.logs, 40);
@@ -282,7 +301,7 @@ export function registerDiagnosticsTools(server: McpServer) {
             path: { uuid },
             query: { lines: log_lines ?? 60 },
           }),
-          "diagnoseApp"
+          "diagnoseApp",
         );
       } catch (error) {
         runtimeLogs = `Runtime logs unavailable: ${error instanceof Error ? error.message : String(error)}`;
@@ -298,14 +317,23 @@ export function registerDiagnosticsTools(server: McpServer) {
         `Diagnosis for ${asString(app.name) || uuid}: status=${status}, latest deployment=${latestStatus ?? "none"}.`,
         {
           application: redactSecrets(
-            pickFields(app, ["uuid", "name", "fqdn", "status", "git_repository", "git_branch"])
+            pickFields(app, [
+              "uuid",
+              "name",
+              "fqdn",
+              "status",
+              "git_repository",
+              "git_branch",
+            ]),
           ),
           deployments,
-          ...(failedLogTail ? { failed_deployment_log_tail: failedLogTail } : {}),
+          ...(failedLogTail
+            ? { failed_deployment_log_tail: failedLogTail }
+            : {}),
           runtime_logs: runtimeLogs,
           hints,
-        }
+        },
       );
-    }
+    },
   );
 }

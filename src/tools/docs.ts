@@ -33,7 +33,7 @@ function loadIndex(): DocEntry[] {
 export function scoreDoc(
   entry: DocEntry,
   terms: string[],
-  requireAll: boolean
+  requireAll: boolean,
 ): number {
   const title = entry.t.toLowerCase();
   const headings = entry.h.toLowerCase();
@@ -62,7 +62,7 @@ export function makeSnippet(body: string, term: string, radius = 160): string {
 export function searchDocsIndex(
   index: DocEntry[],
   query: string,
-  limit = 5
+  limit = 5,
 ): DocMatch[] {
   const terms = query
     .toLowerCase()
@@ -109,8 +109,8 @@ export function registerDocsTools(server: McpServer) {
         results.length > 0
           ? `${results.length} documentation pages match "${query}".`
           : `No documentation pages match "${query}".`,
-        results
+        results,
       );
-    }
+    },
   );
 }

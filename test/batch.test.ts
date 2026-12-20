@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { describeApps, isRunning, toAppRefs } from "../src/tools/batch.js";
 import { buildServerHints, matchServer } from "../src/tools/diagnostics.js";
 
@@ -61,10 +61,10 @@ describe("buildServerHints", () => {
 
   it("reports empty servers and all-healthy servers", () => {
     expect(buildServerHints({ total: 0, unhealthy: [] }).join(" ")).toContain(
-      "No resources"
+      "No resources",
     );
     expect(buildServerHints({ total: 4, unhealthy: [] }).join(" ")).toContain(
-      "running status"
+      "running status",
     );
   });
 });

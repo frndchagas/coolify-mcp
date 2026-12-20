@@ -1,11 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { confirmDestructive } from "../src/tools/common.js";
 
 function fakeServer(
   capabilities: Record<string, unknown> | undefined,
-  elicitResult?: Record<string, unknown>
+  elicitResult?: Record<string, unknown>,
 ) {
-  const elicitInput = vi.fn(async () => elicitResult ?? { action: "accept" });
+  const elicitInput = vi.fn(
+    async (_params: { message: string }) =>
+      elicitResult ?? { action: "accept" },
+  );
   const server = {
     server: {
       getClientCapabilities: () => capabilities,
@@ -19,7 +22,7 @@ describe("confirmDestructive", () => {
   it("proceeds silently when the client does not support elicitation", async () => {
     const { server, elicitInput } = fakeServer(undefined);
     await expect(
-      confirmDestructive(server, "Delete X", "gone forever")
+      confirmDestructive(server, "Delete X", "gone forever"),
     ).resolves.toBeUndefined();
     expect(elicitInput).not.toHaveBeenCalled();
   });
@@ -27,7 +30,7 @@ describe("confirmDestructive", () => {
   it("proceeds when the user confirms", async () => {
     const { server, elicitInput } = fakeServer(
       { elicitation: {} },
-      { action: "accept", content: { confirm: true } }
+      { action: "accept", content: { confirm: true } },
     );
     await confirmDestructive(server, "Delete database db1", "volumes go too");
     expect(elicitInput).toHaveBeenCalledTimes(1);
@@ -45,7 +48,7 @@ describe("confirmDestructive", () => {
     ]) {
       const { server } = fakeServer({ elicitation: {} }, result);
       await expect(
-        confirmDestructive(server, "Delete X", "impact")
+        confirmDestructive(server, "Delete X", "impact"),
       ).rejects.toThrow(/cancelled/);
     }
   });

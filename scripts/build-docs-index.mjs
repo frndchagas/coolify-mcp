@@ -1,9 +1,16 @@
 // Builds docs-index.json from the official Coolify documentation repo
-// (coollabsio/coolify-docs, branch main). Run on demand via `npm run docs:index`
+// (coollabsio/coolify-docs, branch main). Run on demand via `bun run docs:index`
 // and commit the result — the searchDocs tool reads it locally at runtime.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 
@@ -23,7 +30,7 @@ try {
   execFileSync("tar", ["-xzf", tarball, "-C", workDir]);
 
   const rootEntry = readdirSync(workDir).find((name) =>
-    name.startsWith("coolify-docs-")
+    name.startsWith("coolify-docs-"),
   );
   const contentDir = join(workDir, rootEntry, "content", "docs");
 
@@ -54,7 +61,7 @@ try {
     }
 
     const headings = [...body.matchAll(/^#{1,4}\s+(.+)$/gm)].map((m) =>
-      m[1].replace(/[#*`]/g, "").trim()
+      m[1].replace(/[#*`]/g, "").trim(),
     );
 
     const text = body
@@ -85,7 +92,7 @@ try {
   writeFileSync("docs-index.json", `${JSON.stringify(index)}\n`);
   const size = statSync("docs-index.json").size;
   console.log(
-    `Wrote docs-index.json: ${index.length} pages, ${(size / 1024).toFixed(0)} KiB`
+    `Wrote docs-index.json: ${index.length} pages, ${(size / 1024).toFixed(0)} KiB`,
   );
 } finally {
   rmSync(workDir, { recursive: true, force: true });

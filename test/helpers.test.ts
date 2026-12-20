@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
   SECRET_MASK,
   checkBearerAuth,
@@ -264,10 +264,19 @@ describe("checkBearerAuth", () => {
 describe("summarizers", () => {
   it("projects summary fields", () => {
     expect(
-      summarizeApplication({ uuid: "u", name: "n", fqdn: "f", git_repository: "r" })
+      summarizeApplication({
+        uuid: "u",
+        name: "n",
+        fqdn: "f",
+        git_repository: "r",
+      }),
     ).toEqual({ uuid: "u", name: "n", fqdn: "f" });
     expect(
-      summarizeDatabase({ uuid: "u", type: "postgresql", internal_db_url: "x" })
+      summarizeDatabase({
+        uuid: "u",
+        type: "postgresql",
+        internal_db_url: "x",
+      }),
     ).toEqual({ uuid: "u", type: "postgresql" });
     expect(summarizeResource({ id: 1, name: "n", extra: true })).toEqual({
       id: 1,

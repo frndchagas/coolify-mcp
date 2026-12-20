@@ -28,23 +28,28 @@ export function registerServiceTools(server: McpServer) {
     async ({ uuid, showSecrets }) => {
       const data = await unwrap(
         sdk.getServiceByUuid({ path: { uuid } }),
-        "getService"
+        "getService",
       );
       if (showSecrets) {
         return ok(`Service ${uuid} fetched.`, data);
       }
       return ok(
         `Service ${uuid} fetched. Secrets masked by default.`,
-        redactSecrets(data)
+        redactSecrets(data),
       );
-    }
+    },
   );
 
   server.registerTool(
     "updateService",
     {
       title: "Update service",
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
       description:
         "Update a service by UUID. Common fields are exposed; any other Coolify service field (docker_compose_raw, connect_to_docker_network, ...) can go in `extra`.",
       inputSchema: {
@@ -63,21 +68,25 @@ export function registerServiceTools(server: McpServer) {
       const body = parseBody(
         z.zUpdateServiceByUuidData.shape.body,
         { ...fields, ...(extra ?? {}) },
-        "updateService"
+        "updateService",
       );
       const data = await unwrap(
         sdk.updateServiceByUuid({ path: { uuid }, body }),
-        "updateService"
+        "updateService",
       );
       return ok(`Service ${uuid} updated.`, redactSecrets(data));
-    }
+    },
   );
 
   server.registerTool(
     "deleteService",
     {
       title: "Delete service",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description:
         "Delete a service by UUID. By default Coolify also deletes configurations, volumes, and connected networks and runs docker cleanup; pass the flags as false to keep them.",
       inputSchema: {
@@ -90,21 +99,25 @@ export function registerServiceTools(server: McpServer) {
       await confirmDestructive(
         server,
         `Delete service ${uuid}`,
-        "All service containers and their volumes are deleted too unless the delete_* flags were passed as false. Not recoverable."
+        "All service containers and their volumes are deleted too unless the delete_* flags were passed as false. Not recoverable.",
       );
       const data = await unwrap(
         sdk.deleteServiceByUuid({ path: { uuid }, query }),
-        "deleteService"
+        "deleteService",
       );
       return ok(`Service ${uuid} deleted.`, data);
-    }
+    },
   );
 
   server.registerTool(
     "controlService",
     {
       title: "Start/stop/restart service",
-      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true,
+      },
       description: "Start, stop, or restart a service by UUID.",
       inputSchema: {
         uuid: zod.string(),
@@ -120,17 +133,21 @@ export function registerServiceTools(server: McpServer) {
       } as const;
       const data = await unwrap(
         calls[action]({ path: { uuid } }),
-        `controlService(${action})`
+        `controlService(${action})`,
       );
       return ok(`Service ${uuid} ${action} requested.`, data);
-    }
+    },
   );
 
   server.registerTool(
     "serviceEnvs",
     {
       title: "Manage service env vars",
-      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        openWorldHint: true,
+      },
       description:
         "Manage environment variables for a service. Actions: list (secrets masked unless showSecrets), create, update, bulk_update (pass envs array), delete (needs env_uuid).",
       inputSchema: {
@@ -148,7 +165,7 @@ export function registerServiceTools(server: McpServer) {
               value: zod.string(),
               is_preview: zod.boolean().optional(),
               is_literal: zod.boolean().optional(),
-            })
+            }),
           )
           .optional()
           .describe("For bulk_update: full list of env vars to apply"),
@@ -160,7 +177,7 @@ export function registerServiceTools(server: McpServer) {
         case "list": {
           const data = await unwrap(
             sdk.listEnvsByServiceUuid({ path: { uuid } }),
-            "serviceEnvs(list)"
+            "serviceEnvs(list)",
           );
           if (showSecrets) {
             return listWithMeta(`Env vars for service ${uuid} fetched.`, data, {
@@ -179,11 +196,11 @@ export function registerServiceTools(server: McpServer) {
           const body = parseBody(
             z.zCreateEnvByServiceUuidData.shape.body,
             fields,
-            "serviceEnvs(create)"
+            "serviceEnvs(create)",
           );
           const data = await unwrap(
             sdk.createEnvByServiceUuid({ path: { uuid }, body }),
-            "serviceEnvs(create)"
+            "serviceEnvs(create)",
           );
           return ok(`Env var ${fields.key} created on service ${uuid}.`, data);
         }
@@ -192,11 +209,11 @@ export function registerServiceTools(server: McpServer) {
           const body = parseBody(
             z.zUpdateEnvByServiceUuidData.shape.body,
             fields,
-            "serviceEnvs(update)"
+            "serviceEnvs(update)",
           );
           const data = await unwrap(
             sdk.updateEnvByServiceUuid({ path: { uuid }, body }),
-            "serviceEnvs(update)"
+            "serviceEnvs(update)",
           );
           return ok(`Env var ${fields.key} updated on service ${uuid}.`, data);
         }
@@ -208,13 +225,16 @@ export function registerServiceTools(server: McpServer) {
           const body = parseBody(
             z.zUpdateEnvsByServiceUuidData.shape.body,
             { data: envs },
-            "serviceEnvs(bulk_update)"
+            "serviceEnvs(bulk_update)",
           );
           const data = await unwrap(
             sdk.updateEnvsByServiceUuid({ path: { uuid }, body }),
-            "serviceEnvs(bulk_update)"
+            "serviceEnvs(bulk_update)",
           );
-          return ok(`${envs.length} env vars applied to service ${uuid}.`, data);
+          return ok(
+            `${envs.length} env vars applied to service ${uuid}.`,
+            data,
+          );
         }
         case "delete": {
           requireWrite();
@@ -223,11 +243,11 @@ export function registerServiceTools(server: McpServer) {
           }
           const data = await unwrap(
             sdk.deleteEnvByServiceUuid({ path: { uuid, env_uuid } }),
-            "serviceEnvs(delete)"
+            "serviceEnvs(delete)",
           );
           return ok(`Env var ${env_uuid} deleted from service ${uuid}.`, data);
         }
       }
-    }
+    },
   );
 }

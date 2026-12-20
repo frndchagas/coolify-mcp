@@ -5,7 +5,7 @@ import { timingSafeEqual } from "node:crypto";
 // Constant-time bearer-token check for the HTTP transport.
 export function checkBearerAuth(
   authorizationHeader: string | undefined,
-  expectedToken: string
+  expectedToken: string,
 ): boolean {
   if (!authorizationHeader) return false;
   const match = authorizationHeader.match(/^Bearer\s+(.+)$/i);
@@ -88,7 +88,7 @@ export function normalizeItems(value: unknown): unknown[] | null {
     if (Array.isArray(candidate)) return candidate;
   }
   const arrayValues = Object.values(parsed).filter((v): v is unknown[] =>
-    Array.isArray(v)
+    Array.isArray(v),
   );
   return arrayValues.length === 1 ? arrayValues[0] : null;
 }
@@ -100,7 +100,7 @@ function normalizeString(value: string): string {
 export function matchesAnyField(
   item: unknown,
   keys: string[],
-  expected?: string
+  expected?: string,
 ): boolean {
   if (!expected) return true;
   if (!isRecord(item)) return false;
@@ -139,7 +139,7 @@ export function paginate<T>(items: T[], limit?: number, offset?: number) {
 
 export function pickFields(
   source: Record<string, unknown>,
-  fields: string[]
+  fields: string[],
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const field of fields) {
@@ -222,13 +222,13 @@ export function isTerminalDeploymentStatus(status: string): boolean {
 // Deployment logs arrive as a JSON string of [{output, type, timestamp, ...}].
 export function extractDeploymentLogTail(
   logs: unknown,
-  maxLines = 40
+  maxLines = 40,
 ): string[] {
   const parsed = parseMaybeJson(logs);
   if (!Array.isArray(parsed)) return [];
   return parsed
     .map((entry) =>
-      isRecord(entry) && typeof entry.output === "string" ? entry.output : null
+      isRecord(entry) && typeof entry.output === "string" ? entry.output : null,
     )
     .filter((line): line is string => line !== null && line.trim() !== "")
     .slice(-maxLines);
